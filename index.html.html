@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mini App - Smart Calculator</title>
+    <!-- Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono untuk angka yang presisi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animasi latar belakang gradien halus */
+        body {
+            background-color: #09090b;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,12%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,20%,0.4) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,20%,0.3) 0, transparent 50%);
+            min-height: 100vh;
+        }
+
+        /* Kustomisasi scrollbar untuk panel riwayat */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Efek tekan tombol kalkulator */
+        .calc-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Animasi kilau halus pada badge AI */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 12px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 22px rgba(168, 85, 247, 0.7); }
+        }
+        .ai-glow {
+            animation: pulse-glow 3s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex items-center justify-center p-4 sm:p-6 md:p-8 antialiased">
+
+    <!-- Container Utama -->
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI: Kalkulator Utama (7 kolom di desktop) -->
+        <div class="lg:col-span-7 w-full bg-slate-900/70 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-2xl">
+            
+            <!-- Header Portofolio Mini App -->
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg ai-glow">
+                        <!-- Ikon Sparkles AI (Inline SVG) -->
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                            NeuroCalc
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI Mini App</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Kalkulator Cerdas & Natural Language</p>
+                    </div>
+                </div>
+                
+                <!-- Indikator Keyboard -->
+                <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-full border border-slate-700/50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Keyboard Ready
+                </div>
+            </div>
+
+            <!-- Input AI Prompt (Natural Language Math) -->
+            <div class="mb-5">
+                <form id="aiForm" class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <svg class="w-4 h-4 text-indigo-400 group-focus-within:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="aiPromptInput"
+                        placeholder="Tanya AI: '25% dari 400000' atau 'akar 144 + 8'"
+                        class="w-full bg-slate-950/80 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm rounded-2xl pl-10 pr-24 py-3 text-slate-100 placeholder-slate-500 outline-none transition-all"
+                        autocomplete="off"
+                    >
+                    <button 
+                        type="submit"
+                        class="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold rounded-xl transition-all shadow-md cursor-pointer"
+                    >
+                        Hitung AI
+                    </button>
+                </form>
+                <!-- Pesan feedback dari AI / Toast inline -->
+                <div id="aiFeedback" class="text-[11px] text-indigo-300 mt-1.5 min-h-[16px] px-1 transition-all"></div>
+            </div>
+
+            <!-- Layar Display Kalkulator -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 mb-5 text-right shadow-inner relative overflow-hidden">
+                <div class="flex justify-between items-start mb-1">
+                    <button id="copyBtn" title="Salin hasil" class="text-slate-500 hover:text-indigo-400 transition-colors p-1 rounded-lg hover:bg-slate-800/60">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                    <div id="expressionDisplay" class="font-mono text-sm text-slate-400 min-h-[20px] break-all"></div>
+                </div>
+                <div id="resultDisplay" class="font-mono text-3xl sm:text-4xl font-bold text-white tracking-tight break-all">0</div>
+            </div>
+
+            <!-- Grid Tombol Kalkulator -->
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                <!-- Baris 1 -->
+                <button onclick="clearAll()" class="calc-btn bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/20 font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">AC</button>
+                <button onclick="deleteLast()" class="calc-btn bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/50 font-semibold py-3.5 sm:py-4 rounded-2xl transition-all flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"></path>
+                    </svg>
+                </button>
+                <button onclick="appendOperator('%')" class="calc-btn bg-slate-800/80 hover:bg-slate-700/80 text-indigo-300 border border-slate-700/50 font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">%</button>
+                <button onclick="appendOperator('/')" class="calc-btn bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-bold text-xl py-3.5 sm:py-4 rounded-2xl transition-all">÷</button>
+
+                <!-- Baris 2 -->
+                <button onclick="appendNumber('7')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">7</button>
+                <button onclick="appendNumber('8')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">8</button>
+                <button onclick="appendNumber('9')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">9</button>
+                <button onclick="appendOperator('*')" class="calc-btn bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-bold text-xl py-3.5 sm:py-4 rounded-2xl transition-all">×</button>
+
+                <!-- Baris 3 -->
+                <button onclick="appendNumber('4')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">4</button>
+                <button onclick="appendNumber('5')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">5</button>
+                <button onclick="appendNumber('6')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">6</button>
+                <button onclick="appendOperator('-')" class="calc-btn bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-bold text-xl py-3.5 sm:py-4 rounded-2xl transition-all">−</button>
+
+                <!-- Baris 4 -->
+                <button onclick="appendNumber('1')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">1</button>
+                <button onclick="appendNumber('2')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">2</button>
+                <button onclick="appendNumber('3')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">3</button>
+                <button onclick="appendOperator('+')" class="calc-btn bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-bold text-xl py-3.5 sm:py-4 rounded-2xl transition-all">+</button>
+
+                <!-- Baris 5 -->
+                <button onclick="appendNumber('00')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-slate-300 border border-slate-700/40 font-mono text-base font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">00</button>
+                <button onclick="appendNumber('0')" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-lg font-semibold py-3.5 sm:py-4 rounded-2xl transition-all">0</button>
+                <button onclick="appendDecimal()" class="calc-btn bg-slate-800/40 hover:bg-slate-700/60 text-white border border-slate-700/40 font-mono text-xl font-bold py-3.5 sm:py-4 rounded-2xl transition-all">.</button>
+                <button onclick="calculateResult()" class="calc-btn bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-xl py-3.5 sm:py-4 rounded-2xl shadow-lg shadow-indigo-500/25 transition-all">=</button>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: Riwayat & Info AI (5 kolom di desktop) -->
+        <div class="lg:col-span-5 w-full flex flex-col gap-5">
+            
+            <!-- Card Contoh Perintah AI -->
+            <div class="bg-slate-900/70 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-5 shadow-xl">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    Coba Perintah AI
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="runQuickPrompt('20% dari 350000')" class="text-xs bg-slate-800/70 hover:bg-indigo-500/20 hover:text-indigo-300 border border-slate-700/60 hover:border-indigo-500/40 px-3 py-1.5 rounded-xl transition-all">
+                        20% dari 350000
+                    </button>
+                    <button onclick="runQuickPrompt('akar 225 + 15')" class="text-xs bg-slate-800/70 hover:bg-indigo-500/20 hover:text-indigo-300 border border-slate-700/60 hover:border-indigo-500/40 px-3 py-1.5 rounded-xl transition-all">
+                        akar 225 + 15
+                    </button>
+                    <button onclick="runQuickPrompt('150000 ditambah 11%')" class="text-xs bg-slate-800/70 hover:bg-indigo-500/20 hover:text-indigo-300 border border-slate-700/60 hover:border-indigo-500/40 px-3 py-1.5 rounded-xl transition-all">
+                        150000 ditambah 11%
+                    </button>
+                    <button onclick="runQuickPrompt('2 pangkat 8')" class="text-xs bg-slate-800/70 hover:bg-indigo-500/20 hover:text-indigo-300 border border-slate-700/60 hover:border-indigo-500/40 px-3 py-1.5 rounded-xl transition-all">
+                        2 pangkat 8
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Riwayat Perhitungan -->
+            <div class="bg-slate-900/70 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-5 shadow-xl flex flex-col max-h-[380px]">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Riwayat Perhitungan
+                    </h2>
+                    <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-rose-400 transition-colors">
+                        Hapus
+                    </button>
+                </div>
+                
+                <div id="historyList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                    <!-- Item riwayat akan dimuat secara dinamis oleh JS -->
+                    <div id="emptyHistory" class="text-center py-8 text-slate-500 text-xs">
+                        Belum ada riwayat perhitungan.<br>Mulai hitung atau gunakan AI prompt.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- State Aplikasi ---
+        let currentExpression = '';
+        let lastResult = '0';
+        let calculationHistory = [];
+
+        // --- Referensi Elemen DOM ---
+        const expressionDisplay = document.getElementById('expressionDisplay');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const aiPromptInput = document.getElementById('aiPromptInput');
+        const aiFeedback = document.getElementById('aiFeedback');
+        const aiForm = document.getElementById('aiForm');
+        const historyList = document.getElementById('historyList');
+        const emptyHistory = document.getElementById('emptyHistory');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // --- Fungsi Format Angka ---
+        function formatNumber(num) {
+            if (isNaN(num) || !isFinite(num)) return 'Error';
+            // Mengatasi floating point issue (contoh: 0.1 + 0.2)
+            const rounded = Math.round(num * 1e10) / 1e10;
+            return rounded.toString();
+        }
+
+        function updateDisplay() {
+            expressionDisplay.textContent = currentExpression
+                .replace(/\*/g, '×')
+                .replace(/\//g, '÷');
+            resultDisplay.textContent = lastResult;
+        }
+
+        // --- Logika Kalkulator Standar ---
+        function appendNumber(num) {
+            if (lastResult !== '0' && currentExpression === '') {
+                lastResult = '0';
+            }
+            if (currentExpression === '0' && num !== '00') {
+                currentExpression = num;
+            } else {
+                currentExpression += num;
+            }
+            lastResult = currentExpression;
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            const parts = currentExpression.split(/[\+\-\*\/]/);
+            const lastPart = parts[parts.length - 1];
+            if (!lastPart.includes('.')) {
+                currentExpression += (currentExpression === '' || /[\+\-\*\/]$/.test(currentExpression)) ? '0.' : '.';
+                lastResult = currentExpression;
+                updateDisplay();
+            }
+        }
+
+        function appendOperator(op) {
+            if (currentExpression === '' && lastResult !== '0' && lastResult !== 'Error') {
+                currentExpression = lastResult;
+            }
+            if (currentExpression === '') return;
+
+            // Ganti operator terakhir jika user menekan dua operator berurutan
+            if (/[\+\-\*\/%]$/.test(currentExpression)) {
+                currentExpression = currentExpression.slice(0, -1) + op;
+            } else {
+                currentExpression += op;
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentExpression = '';
+            lastResult = '0';
+            aiFeedback.textContent = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentExpression.length > 0) {
+                currentExpression = currentExpression.slice(0, -1);
+                lastResult = currentExpression || '0';
+                updateDisplay();
+            }
+        }
+
+        function safeEvaluate(expr) {
+            try {
+                // Sanitasi ketat: hanya izinkan angka, operator dasar, titik, dan tanda kurung
+                const sanitized = expr.replace(/[^0-9\+\-\*\/\%\.\(\)\s]/g, '');
+                if (!sanitized) return null;
+                // Konversi % ke /100
+                const normalized = sanitized.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+                const result = Function(`"use strict"; return (${normalized})`)();
+                return formatNumber(result);
+            } catch (error) {
+                return 'Error';
+            }
+        }
+
+        function calculateResult(sourceLabel = 'Manual', customPrompt = null) {
+            if (!currentExpression) return;
+            const evaluated = safeEvaluate(currentExpression);
+            
+            if (evaluated === 'Error' || evaluated === null) {
+                lastResult = 'Error';
+                updateDisplay();
+                return;
+            }
+
+            // Simpan ke riwayat
+            addToHistory(customPrompt || currentExpression, evaluated, sourceLabel);
+            
+            lastResult = evaluated;
+            expressionDisplay.textContent = currentExpression.replace(/\*/g, '×').replace(/\//g, '÷') + ' =';
+            resultDisplay.textContent = evaluated;
+            currentExpression = '';
+        }
+
+        // --- Modul Simulasi AI Natural Language Parser ---
+        function parseNaturalLanguageMath(input) {
+            let text = input.toLowerCase().trim();
+            
+            // Pola 1: "X% dari Y" atau "X% of Y"
+            const percentOfMatch = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:dari|of)\s*(\d+(?:\.\d+)?)/);
+            if (percentOfMatch) {
+                return `(${percentOfMatch[1]}/100)*${percentOfMatch[2]}`;
+            }
+
+            // Pola 2: "X ditambah Y%" (contoh pajak/PPN)
+            const addPercentMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:ditambah|\+|plus)\s*(\d+(?:\.\d+)?)\s*%/);
+            if (addPercentMatch) {
+                return `${addPercentMatch[1]}+(${addPercentMatch[1]}*${addPercentMatch[2]}/100)`;
+            }
+
+            // Pola 3: "X dikurangi Y%" (contoh diskon)
+            const subPercentMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:dikurangi|\-|minus|diskon)\s*(\d+(?:\.\d+)?)\s*%/);
+            if (subPercentMatch) {
+                return `${subPercentMatch[1]}-(${subPercentMatch[1]}*${subPercentMatch[2]}/100)`;
+            }
+
+            // Pola 4: Akar kuadrat ("akar 144" -> "12")
+            text = text.replace(/akar\s*(?:dari\s*)?(\d+(?:\.\d+)?)/g, (match, num) => {
+                return Math.sqrt(parseFloat(num));
+            });
+
+            // Pola 5: Pangkat ("2 pangkat 8" -> "256")
+            text = text.replace(/(\d+(?:\.\d+)?)\s*(?:pangkat|\^)\s*(\d+(?:\.\d+)?)/g, (match, base, exp) => {
+                return Math.pow(parseFloat(base), parseFloat(exp));
+            });
+
+            // Terjemahan kata operator ke simbol matematika
+            text = text
+                .replace(/ditambah|tambah|plus/g, '+')
+                .replace(/dikurangi|kurang|minus/g, '-')
+                .replace(/dikali|kali|times|x/g, '*')
+                .replace(/dibagi|bagi/g, '/');
+
+            // Bersihkan karakter selain angka dan operator
+            const cleaned = text.replace(/[^0-9\+\-\*\/\%\.\(\)]/g, '');
+            return cleaned || null;
+        }
+
+        function handleAiSubmit(e) {
+            if (e) e.preventDefault();
+            const prompt = aiPromptInput.value.trim();
+            if (!prompt) return;
+
+            const parsedExpr = parseNaturalLanguageMath(prompt);
+            if (parsedExpr) {
+                const res = safeEvaluate(parsedExpr);
+                if (res && res !== 'Error') {
+                    aiFeedback.textContent = `✨ AI memahami: "${prompt}" → ${parsedExpr.replace(/\*/g, '×').replace(/\//g, '÷')}`;
+                    currentExpression = parsedExpr;
+                    calculateResult('AI Assistant', prompt);
+                    aiPromptInput.value = '';
+                } else {
+                    aiFeedback.textContent = `⚠️ Maaf, AI gagal menghitung ekspresi tersebut. Coba format lain.`;
+                }
+            } else {
+                aiFeedback.textContent = `⚠️ AI belum mengenali perintah. Contoh: "20% dari 50000" atau "akar 81"`;
+            }
+        }
+
+        function runQuickPrompt(text) {
+            aiPromptInput.value = text;
+            handleAiSubmit();
+        }
+
+        aiForm.addEventListener('submit', handleAiSubmit);
+
+        // --- Manajemen Riwayat ---
+        function addToHistory(expr, res, badge) {
+            if (emptyHistory) emptyHistory.style.display = 'none';
+            
+            const item = {
+                expr: expr.replace(/\*/g, '×').replace(/\//g, '÷'),
+                res: res,
+                badge: badge,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            calculationHistory.unshift(item);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (calculationHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div id="emptyHistory" class="text-center py-8 text-slate-500 text-xs">
+                        Belum ada riwayat perhitungan.<br>Mulai hitung atau gunakan AI prompt.
+                    </div>`;
+                return;
+            }
+
+            calculationHistory.forEach((item) => {
+                const el = document.createElement('div');
+                el.className = 'bg-slate-950/60 hover:bg-slate-800/60 border border-slate-800/80 rounded-2xl p-3 transition-all cursor-pointer group';
+                el.onclick = () => {
+                    lastResult = item.res;
+                    currentExpression = item.res;
+                    updateDisplay();
+                };
+                
+                const badgeColor = item.badge === 'AI Assistant' 
+                    ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' 
+                    : 'bg-slate-800 text-slate-400 border-slate-700';
+
+                el.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border ${badgeColor}">${item.badge}</span>
+                        <span class="text-[10px] text-slate-500">${item.time}</span>
+                    </div>
+                    <div class="text-xs text-slate-400 font-mono truncate">${item.expr}</div>
+                    <div class="text-base font-bold text-white font-mono text-right group-hover:text-indigo-300 transition-colors">= ${item.res}</div>
+                `;
+                historyList.appendChild(el);
+            });
+        }
+
+        function clearHistory() {
+            calculationHistory = [];
+            renderHistory();
+        }
+
+        // --- Fitur Salin Hasil (Clipboard) ---
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = resultDisplay.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            aiFeedback.textContent = `✅ Hasil "${textToCopy}" berhasil disalin ke clipboard!`;
+            setTimeout(() => {
+                if (aiFeedback.textContent.includes('disalin')) aiFeedback.textContent = '';
+            }, 2500);
+        });
+
+        // --- Dukungan Keyboard Fisik ---
+        window.addEventListener('keydown', (e) => {
+            // Jangan ganggu jika user sedang mengetik di kolom input AI
+            if (document.activeElement === aiPromptInput) return;
+
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            if (e.key === '.') appendDecimal();
+            if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/' || e.key === '%') {
+                appendOperator(e.key);
+            }
+            if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculateResult();
+            }
+            if (e.key === 'Backspace') deleteLast();
+            if (e.key === 'Escape') clearAll();
+        });
+    </script>
+</body>
+</html>
